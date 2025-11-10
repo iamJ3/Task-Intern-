@@ -14,27 +14,46 @@ export default function CancerAwarenessApp() {
   const fetchQuote = async () => {
     setIsLoading(true);
     try {
-      const response = await fetch('https://type.fit/api/quotes');
+      const response = await fetch("https://api.quotable.io/random", {
+        headers: {
+          "Content-Type": "application/json",
+        },
+        mode: "cors",
+      });
+  
+      if (!response.ok) {
+        throw new Error("Failed to fetch quote");
+      }
+  
       const data = await response.json();
-      const randomQuote = data[Math.floor(Math.random() * data.length)];
+  
       setQuote({
-        text: randomQuote.text,
-        author: randomQuote.author?.replace(', type.fit', '') || 'Unknown'
+        text: data.content,
+        author: data.author || "Unknown",
       });
     } catch (error) {
+      console.error("Error fetching quote:", error);
       setQuote({
-        text: 'Hope is the only thing stronger than fear.',
-        author: 'Suzanne Collins'
+        text: "Hope is the only thing stronger than fear.",
+        author: "Suzanne Collins",
       });
     } finally {
       setIsLoading(false);
     }
   };
+  
+  
+
+
+  
+  
+  
+  
 
   // Auto-refresh quote every 10 seconds
   useEffect(() => {
     fetchQuote();
-    const interval = setInterval(fetchQuote, 10000);
+    const interval = setInterval(fetchQuote, 10000)
     return () => clearInterval(interval);
   }, []);
 
